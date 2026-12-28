@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poemas para Ezly ♥</title>
+
+<!--
+  ════════════════════════════════════════════════════════
+   📖 LIBRO DE POEMAS PARA EZLY
+  ════════════════════════════════════════════════════════
+   
+   CÓMO USAR:
+   
+   1) Crea una carpeta con estos 3 archivos:
+        libro.html   (este archivo)
+        portada.jpg  (la foto)
+        musica.mp3   (la canción)
+   
+   2) Abre libro.html con doble clic.
+   
+   3) La foto aparece sola en la portada.
+   
+   4) La música intenta sonar sola. Si el navegador la
+      bloquea, toca la pantalla UNA VEZ para activarla.
+   
+   Para cambiar el nombre de la foto o la música,
+   edita el objeto CONFIG al inicio del <script>.
+  ════════════════════════════════════════════════════════
+-->
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+    background: radial-gradient(circle at 50% -10%, #3a2b1e 0%, #1a120b 55%, #0d0906 100%);
+    font-family: Georgia, 'Times New Roman', serif;
+    color: #3a2e22;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .libro {
+    position: relative;
+    width: min(880px, 100%);
+    height: min(90vh, 780px);
+    background: #f7f0e0;
+    border-radius: 4px 14px 14px 4px;
+    box-shadow:
+      0 40px 80px rgba(0,0,0,.65),
+      0 0 0 1px rgba(0,0,0,.15),
+      inset 0 0 70px rgba(160,120,70,.18);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .libro::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 26px;
+    background: linear-gradient(90deg, rgba(90,60,30,.45), rgba(90,60,30,0));
+    pointer-events: none; z-index: 5;
+  }
+
+  .barra {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px 10px 32px;
+    border-bottom: 1px solid rgba(120,90,50,.25);
+    background: rgba(255,255,255,.28);
+    z-index: 3;
+    flex-shrink: 0;
+  }
+
+  .icono {
+    border: 1px solid rgba(120,90,50,.4);
+    background: #fffaf0;
+    border-radius: 8px;
+    width: 38px; height: 32px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icono:hover { background: #fff; transform: translateY(-1px); }
+
+  #volumen { width: 110px; accent-color: #8b5e34; cursor: pointer; }
+
+  .marca {
+    margin-left: auto;
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    color: #9a7b52;
+  }
+
+  .pagina {
+    flex: 1;
+    overflow-y: auto;
+    padding: 34px 56px;
+    position: relative;
+    z-index: 2;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(140,100,60,.5) transparent;
+  }
+  .pagina::-webkit-scrollbar { width: 8px; }
+  .pagina::-webkit-scrollbar-thumb { background: rgba(140,100,60,.45); border-radius: 4px; }
+
+  .entrada { animation: aparece .35s ease both; }
+  @keyframes aparece {
+    from { opacity: 0; transform: translateX(16px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .poema { max-width: 640px; margin: 0 auto; padding: 6px 0 30px; }
+
+  .numero {
+    font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+    color: #a8865c; text-align: center;
+  }
+
+  .dedicatoria {
+    text-align: center;
+    font-style: italic;
+    color: #b06a8a;
+    font-size: 14px;
+    margin: 6px 0 4px;
+    letter-spacing: .5px;
+  }
+
+  .poema h2 {
+    font-size: clamp(20px, 3.5vw, 27px);
+    font-weight: normal; font-style: italic;
+    text-align: center; color: #5a4630;
+    margin: 8px 0 28px;
+  }
+
+  .lineas p {
+    font-size: 18px; line-height: 2;
+    text-align: center; margin-bottom: 2px;
+  }
+
+  .lineas p.ezly {
+    color: #a8507a;
+    font-weight: 500;
+  }
+
+  .adorno { text-align: center; color: #c2a377; font-size: 20px; margin-top: 30px; }
+
+  .portada {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 100%; gap: 16px; text-align: center;
+  }
+
+  .portada-marco {
+    width: min(300px, 68%);
+    aspect-ratio: 2 / 3;
+    border-radius: 8px;
+    overflow: hidden;
+    background: linear-gradient(145deg, #e8d9bd, #cbb18a);
+    box-shadow: 0 18px 34px rgba(90,60,30,.35), inset 0 0 0 1px rgba(120,90,50,.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .portada-marco img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  .portada-vacia { color: #8a6d4a; font-size: 13px; padding: 10px; }
+  .portada-vacia span { font-size: 42px; display: block; margin-bottom: 6px; }
+
+  .portada h1 {
+    font-size: clamp(26px, 5vw, 40px);
+    font-weight: normal; letter-spacing: 1px;
+  }
+  .portada h1 em {
+    display: block;
+    font-size: clamp(20px, 4vw, 30px);
+    color: #a8507a;
+    margin-top: 4px;
+    font-style: italic;
+  }
+  .subtitulo { color: #9a7b52; font-style: italic; font-size: 15px; }
+
+  .flecha {
+    position: absolute;
+    top: 50%; transform: translateY(-50%);
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    border: 1px solid rgba(140,100,60,.45);
+    background: rgba(255,250,240,.92);
+    color: #8b5e34;
+    font-size: 26px; line-height: 1;
+    cursor: pointer;
+    z-index: 6;
+    display: flex; align-items: center; justify-content: center;
+    transition: .2s;
+    box-shadow: 0 6px 14px rgba(0,0,0,.18);
+    user-select: none;
+  }
+  .flecha:hover:not(:disabled) { background: #fff; transform: translateY(-50%) scale(1.08); }
+  .flecha:disabled { opacity: .28; cursor: default; }
+  .flecha-izq { left: 12px; }
+  .flecha-der { right: 12px; }
+
+  .pie {
+    padding: 10px 20px;
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: #9a7b52;
+    border-top: 1px solid rgba(120,90,50,.25);
+    background: rgba(255,255,255,.28);
+    flex-shrink: 0;
+  }
+
+  .infinito-marca {
+    display: inline-block;
+    margin-left: 8px;
+    color: #b08a55;
+    font-size: 15px;
+  }
+
+  .corazon { color: #b06a8a; }
+
+  /* Aviso flotante para activar música */
+  #hintMusica {
+    position: fixed;
+    bottom: 26px; left: 50%; transform: translateX(-50%);
+    background: rgba(139, 94, 52, .95);
+    color: #fffaf0;
+    padding: 11px 22px;
+    border-radius: 24px;
+    font-family: Georgia, serif;
+    font-size: 14px;
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 10px 26px rgba(0,0,0,.4);
+    animation: pulsoHint 1.6s ease-in-out infinite;
+  }
+  @keyframes pulsoHint {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: .65; }
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 8px; }
+    .pagina { padding: 22px 26px; }
+    .flecha { width: 38px; height: 38px; font-size: 20px; }
+    .flecha-izq { left: 6px; }
+    .flecha-der { right: 6px; }
+    .lineas p { font-size: 16px; line-height: 1.9; }
+    .marca { display: none; }
+    #volumen { width: 70px; }
+    .barra { padding-left: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="libro">
+  <header class="barra">
+    <button id="btnPlay" class="icono" title="Reproducir / Pausar música">▶️</button>
+    <input type="range" id="volumen" min="0" max="1" step="0.01" value="0.6" title="Volumen">
+    <span class="marca">Para Ezly ♥</span>
+  </header>
+
+  <main id="pagina" class="pagina"></main>
+
+  <button id="atras"    class="flecha flecha-izq" title="Página anterior">‹</button>
+  <button id="adelante" class="flecha flecha-der" title="Página siguiente">›</button>
+
+  <footer class="pie">
+    <span id="indicador"></span>
+  </footer>
+</div>
+
+<audio id="audio" loop preload="auto"></audio>
+
+<script>
+/* =========================================================
+   ⚙️ CONFIGURACIÓN — CAMBIA AQUÍ LOS NOMBRES DE TUS ARCHIVOS
+   ========================================================= */
+const CONFIG = {
+  fotoPortada: "portada.jpg",   // ← nombre de tu foto (misma carpeta)
+  musica:      "musica.mp3",    // ← nombre de tu canción (misma carpeta)
+  volumen:     0.6              // volumen inicial (0.0 a 1.0)
+};
+
+/* =========================================================
+   1. BANCOS DE VERSOS GENERALES
+   ========================================================= */
+const A = [
+  "La luz de la mañana entra despacio",
+  "Hay un silencio que se posa en tu nombre",
+  "Camino por la orilla de tus ojos",
+  "El viento trae noticias de otros días",
+  "Se despierta la casa y sus fantasmas",
+  "Bajo el cielo de octubre te recuerdo",
+  "Arde una vela temblorosa en la ventana",
+  "La noche abre sus manos de agua oscura",
+  "Sobre la mesa hay cartas que no escribo",
+  "Un pájaro se posa en la memoria",
+  "Después de la lluvia huele a tierra nueva",
+  "La ciudad se desnuda de sus luces",
+  "En el jardín la sombra se hace niña",
+  "Tengo un puñado de horas en el bolsillo",
+  "El mar repite su lección de espuma",
+  "Amanece en el filo de una hoja",
+  "Las paredes escuchan lo que callo",
+  "Vuelvo al lugar donde aprendí a nombrarte",
+  "Un tren se aleja por la madrugada",
+  "Tu risa rompe el vidrio de la tarde",
+  "Es invierno en la piel de las aceras",
+  "Cae la tarde como un pañuelo lento",
+  "Guardo el verano en una caja de fósforos",
+  "Alguien recorre el patio con la escoba",
+  "La luna se equivoca de ventana",
+  "Llevo tu voz cosida en el abrigo",
+  "Hay un reloj que insiste en la cocina",
+  "Se abre la flor sin pedir permiso",
+  "En la escalera duerme un perro viejo",
+  "Todavía la casa sabe a pan caliente"
+];
+
+const B = [
+  "y el tiempo se derrama como vino",
+  "mientras la tarde cuenta sus monedas",
+  "y aprendo de las cosas que no tengo",
+  "en la página en blanco de la lluvia",
+  "con el temblor de quien no dice nada",
+  "y el corazón se vuelve una ventana",
+  "aunque la distancia tenga dientes",
+  "y el mundo gira un poco más despacio",
+  "entre las grietas crece la esperanza",
+  "porque nombrar las cosas las perdona",
+  "y la palabra se hace pan y fuego",
+  "en el idioma torpe de las manos",
+  "como quien guarda un barco en una gota",
+  "y el aire se hace espiga y luego canto",
+  "mientras la sangre aprende su camino",
+  "y todo lo que toco se me escapa",
+  "en el reloj sin horas de la dicha",
+  "como una piedra lanza sus anillos",
+  "y el miedo se me sienta a la mesa",
+  "entre los dientes de la madrugada",
+  "y la memoria es un país que arde",
+  "con la paciencia verde de las ramas",
+  "como un ladrón de pétalos y música",
+  "y el silencio se vuelve una pregunta",
+  "mientras la vida teje y desteje",
+  "en la ciudad que nunca me termina",
+  "y bebo de la luz que se derrama",
+  "como un animal herido de ternura",
+  "y la tristeza aprende a ser jardín",
+  "entre las manos de la gente simple"
+];
+
+const C = [
+  "Pero hay algo en ti que no se rinde",
+  "Sin embargo la noche me devuelve",
+  "Y aunque la herida cierra con el tiempo",
+  "De pronto todo es luz sobre la mesa",
+  "A veces la tristeza es una puerta",
+  "Y sé que no hay adiós que no me enseñe",
+  "Pero el amor insiste como el mar",
+  "Y un día cualquiera, sin aviso",
+  "Sin embargo el pan sabe a infancia",
+  "Pero la vida tiene otras palabras",
+  "Y entonces entiendo que el olvido",
+  "De pronto el cielo cambia de opinión",
+  "Aunque los años pasen como nubes",
+  "Y descubro que el hambre era de nombre",
+  "Pero el invierno guarda primaveras",
+  "Y nada de lo amado se nos pierde",
+  "Sin embargo el muro se hace calle",
+  "Pero la mano encuentra otra ventana",
+  "Y la nostalgia es solo amor con frío",
+  "De pronto el ruido se volvió campana",
+  "Aunque el espejo mienta algunas veces",
+  "Y la palabra dice más que el grito",
+  "Pero el que canta no se muere entero",
+  "Sin embargo el mundo sigue siendo hermoso",
+  "Y el dolor aprende a caminar conmigo",
+  "Pero la risa es una casa abierta",
+  "De pronto todo el mar cabe en un vaso",
+  "Y sé que amanecer es un oficio",
+  "Aunque la duda tenga buenos ojos",
+  "Pero la vida empieza cada día"
+];
+
+const D = [
+  "y sigo aquí, escribiendo tu nombre",
+  "mientras la noche se me va de las manos",
+  "y el corazón aprende su tarea",
+  "con esta luz que no sé bien de dónde",
+  "y el mundo cabe en una hoja seca",
+  "como un regalo que no espera nada",
+  "hasta que el sol decide ser testigo",
+  "y todo es otra vez principio y fiesta",
+  "entre las cosas simples que me salvan",
+  "porque vivir es esto: abrir la mano",
+  "y el alma se me llena de campanas",
+  "con la serenidad de lo que dura",
+  "como una casa abierta en la tormenta",
+  "y respiro el milagro de estar vivo",
+  "mientras la tarde se nos va sin prisa",
+  "y el verso se me escapa entre los dedos",
+  "para que alguien lo lea y respire",
+  "y la palabra sea pan partido",
+  "como una barca que regresa al puerto",
+  "entre la luz que pide ser nombrada",
+  "y el tiempo se me vuelve compañero",
+  "con esta voz que apenas si es la mía",
+  "hasta que el canto se me vuelve casa",
+  "y el horizonte aprende a decir sí",
+  "como quien cierra un libro con cuidado",
+  "porque mañana volveremos a empezar",
+  "y el mundo siga siendo una promesa",
+  "entre las manos de quien lee y sueña",
+  "y esta canción se quede en tu ventana",
+  "mientras la vida sigue, simplemente"
+];
+
+/* =========================================================
+   2. BANCOS DE VERSOS PARA EZLY
+   ========================================================= */
+const E_A = [
+  "Ezly, tu nombre abre la mañana",
+  "Ezly, cuando te miro todo canta",
+  "Ezly me espera al otro lado del alba",
+  "Ezly, tu risa enciende los rincones",
+  "Ezly, la luz se vuelve tu sonrisa",
+  "Al pronunciar Ezly se ordena el día",
+  "Ezly, tus ojos son mi país entero",
+  "Ezly, cuando respiras hace viento",
+  "Ezly me mira y todo está en su sitio",
+  "Ezly, la tarde se detiene y canta",
+  "Tu nombre, Ezly, es mi casa y mi camino",
+  "Ezly, tu piel es mi estación favorita",
+  "Si digo Ezly, el mundo se hace nuevo",
+  "Ezly, tu voz le enseña al mar su oficio",
+  "Ezly, tus manos me dibujan puentes"
+];
+
+const E_B = [
+  "y Ezly con su risa me desarma",
+  "por Ezly y por su risa que me salva",
+  "y Ezly con sus manos hace el día",
+  "mientras Ezly me cuenta sus secretos",
+  "y Ezly me sostiene en la tormenta",
+  "porque Ezly es mi paz y mi bandera",
+  "y Ezly me despeina el pensamiento",
+  "con Ezly la alegría se hace oficio",
+  "y Ezly me regala su ternura",
+  "entre los dedos de Ezly que me cuidan",
+  "y Ezly hace que el miedo sea pequeño",
+  "por Ezly y su manera de mirarme",
+  "y Ezly me sostiene la pregunta",
+  "con Ezly el silencio se hace bueno",
+  "y Ezly me devuelve la cordura"
+];
+
+const E_C = [
+  "Pero Ezly aparece y todo cambia",
+  "Sin embargo Ezly tiene la última palabra",
+  "Ezly me llama y se ordena el cielo",
+  "Pero Ezly me mira y soy valiente",
+  "De pronto Ezly dice mi nombre y vuelvo",
+  "Y aunque la vida duele, Ezly existe",
+  "Pero Ezly me toma de la mano",
+  "Sin embargo Ezly es como el verano",
+  "Ezly se ríe y el dolor se calla",
+  "Y sé que Ezly es mi hogar completo",
+  "Pero la risa de Ezly me renueva",
+  "Aunque la noche caiga, Ezly canta",
+  "De pronto todo es Ezly y su ternura",
+  "Pero Ezly con su voz abre las puertas",
+  "Ezly me abraza y el mundo se arregla"
+];
+
+const E_D = [
+  "y todo es para Ezly, mi amor, mi todo",
+  "Ezly, tu nombre cabe en una estrella",
+  "por ti, Ezly, florece lo que escribo",
+  "y tu nombre, Ezly, es mi patria",
+  "Ezly, mi amor, tu risa es mi bandera",
+  "porque te amo, Ezly, y eso basta",
+  "Ezly, tu boca es el fin de mis caminos",
+  "y al final de todo estás tú, Ezly",
+  "Ezly, mi amor, gracias por existir",
+  "y todo esto es para ti, Ezly mía",
+  "Ezly, cada verso lleva tu nombre",
+  "y aquí me quedo, Ezly, amándote",
+  "Ezly, tu nombre es la última palabra",
+  "te amo, Ezly, y el mundo se hace verso",
+  "Ezly, mi amor, contigo todo es casa"
+];
+
+const TITULOS = [
+  "Sobre la luz", "Casa de agua", "El oficio del alba", "Cuaderno del viento",
+  "La edad de la lluvia", "Carta sin dirección", "El peso de la tarde",
+  "Jardín de sombras", "La noche y sus monedas", "Pan y palabra",
+  "El tiempo que nos queda", "Río de la memoria", "Las horas pequeñas",
+  "El canto de la mesa", "La casa que respira", "Invierno en la piel",
+  "El mar que no se queda", "Tren de la madrugada", "El silencio habitado",
+  "La flor sin permiso", "Manos de tierra", "El país del olvido",
+  "Ventana de octubre", "El ángel de la cocina", "Camino de espigas",
+  "La tristeza es un jardín", "El corazón en llamas", "Canto de la espera",
+  "Última luz", "Amanecer de bolsillo"
+];
+
+/* =========================================================
+   3. GENERADOR DETERMINISTA
+   ========================================================= */
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function construirPoema(rand) {
+  const ezlyPos = Math.floor(rand() * 6);
+  const pick = arr => arr[Math.floor(rand() * arr.length)];
+
+  const lines = [];
+  for (let pos = 0; pos < 6; pos++) {
+    if (pos === ezlyPos) {
+      if (pos === 0)      lines.push(pick(E_A));
+      else if (pos <= 2)  lines.push(pick(E_B));
+      else if (pos <= 4)  lines.push(pick(E_C));
+      else                lines.push(pick(E_D));
+    } else {
+      if (pos === 0)      lines.push(pick(A));
+      else if (pos <= 2)  lines.push(pick(B));
+      else if (pos <= 4)  lines.push(pick(C));
+      else                lines.push(pick(D));
+    }
+  }
+
+  let valido = true;
+  for (let p1 = 0; p1 < 6 && valido; p1++)
+    for (let p2 = p1 + 1; p2 < 6; p2++)
+      if (lines[p1] === lines[p2]) { valido = false; break; }
+
+  return valido ? { lineas: lines, ezlyPos } : null;
+}
+
+/* 3a. Los 450 poemas base */
+const TOTAL_BASE = 450;
+const poemasBase = [];
+const usados = new Set();
+
+for (let i = 0; i < TOTAL_BASE; i++) {
+  let intento = 0;
+  while (true) {
+    const rand = mulberry32((i + 1) * 7919 + intento * 104729 + 12345);
+    const c = construirPoema(rand);
+    if (!c) { intento++; continue; }
+    const clave = c.lineas.join('|');
+    if (usados.has(clave)) { intento++; continue; }
+    usados.add(clave);
+    poemasBase.push({
+      numero: i + 1,
+      titulo: TITULOS[i % TITULOS.length],
+      lineas: c.lineas,
+      ezlyPos: c.ezlyPos
+    });
+    break;
+  }
+}
+
+/* 3b. Generación infinita a partir del 451 */
+const cacheInfinito = new Map();
+
+function generarPoemaInfinito(numero) {
+  if (cacheInfinito.has(numero)) return cacheInfinito.get(numero);
+  let intento = 0;
+  while (true) {
+    const rand = mulberry32(numero * 997 + intento * 104729 + 42);
+    const c = construirPoema(rand);
+    if (!c) { intento++; continue; }
+    const poema = {
+      numero,
+      titulo: TITULOS[numero % TITULOS.length],
+      lineas: c.lineas,
+      ezlyPos: c.ezlyPos
+    };
+    cacheInfinito.set(numero, poema);
+    return poema;
+  }
+}
+
+function getPoema(numero) {
+  if (numero <= TOTAL_BASE) return poemasBase[numero - 1];
+  return generarPoemaInfinito(numero);
+}
+
+/* =========================================================
+   4. NAVEGACIÓN
+   ========================================================= */
+const paginaEl    = document.getElementById('pagina');
+const indicadorEl = document.getElementById('indicador');
+const btnAtras    = document.getElementById('atras');
+const btnAdelante = document.getElementById('adelante');
+
+let actual = 0;
+
+/* Fallback si la foto no carga */
+function fotoFallida(img, url) {
+  img.parentNode.innerHTML =
+    '<div class="portada-vacia"><span>🖼️</span><p>Coloca tu foto como<br><b>' +
+    url + '</b><br>en la misma carpeta</p></div>';
+}
+
+function render() {
+  paginaEl.classList.remove('entrada');
+  void paginaEl.offsetWidth;
+  paginaEl.classList.add('entrada');
+
+  if (actual === 0) {
+    paginaEl.innerHTML = `
+      <div class="portada">
+        <div class="portada-marco">
+          <img src="${CONFIG.fotoPortada}" alt="Ezly"
+               onerror="fotoFallida(this, '${CONFIG.fotoPortada}');">
+        </div>
+        <h1>450 Poemas<em>para Ezly</em></h1>
+        <p class="subtitulo">Y después… infinitos, todos para ti ♥</p>
+      </div>`;
+  } else {
+    const p = getPoema(actual);
+    paginaEl.innerHTML = `
+      <article class="poema">
+        <div class="numero">Poema ${p.numero}</div>
+        <div class="dedicatoria">Para Ezly, mi amor <span class="corazon">♥</span></div>
+        <h2>${p.titulo}</h2>
+        <div class="lineas">${p.lineas.map((l, i) =>
+          `<p class="${i === p.ezlyPos ? 'ezly' : ''}">${l}</p>`
+        ).join('')}</div>
+        <div class="adorno">❦</div>
+      </article>`;
+  }
+
+  if (actual === 0) {
+    indicadorEl.textContent = 'Portada';
+  } else if (actual <= TOTAL_BASE) {
+    indicadorEl.textContent = `Página ${actual} de ${TOTAL_BASE}`;
+  } else {
+    indicadorEl.innerHTML = `Página ${actual} <span class="infinito-marca">· ∞</span>`;
+  }
+
+  btnAtras.disabled    = actual === 0;
+  btnAdelante.disabled = false;
+  paginaEl.scrollTop   = 0;
+
+  try { localStorage.setItem('paginaLibro', actual); } catch (e) {}
+}
+
+function irA(n) {
+  if (n < 0) n = 0;
+  if (n === actual) return;
+  actual = n;
+  render();
+}
+
+btnAtras.onclick    = () => irA(actual - 1);
+btnAdelante.onclick = () => irA(actual + 1);
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft')  irA(actual - 1);
+  if (e.key === 'ArrowRight') irA(actual + 1);
+});
+
+let x0 = null;
+paginaEl.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+paginaEl.addEventListener('touchend', e => {
+  if (x0 === null) return;
+  const dx = e.changedTouches[0].clientX - x0;
+  if (Math.abs(dx) > 60) irA(actual + (dx < 0 ? 1 : -1));
+  x0 = null;
+}, { passive: true });
+
+/* =========================================================
+   5. MÚSICA AUTOMÁTICA
+   ========================================================= */
+const audio    = document.getElementById('audio');
+const btnPlay  = document.getElementById('btnPlay');
+const volumen  = document.getElementById('volumen');
+
+let usuarioPauso = false;
+let hintEl = null;
+
+function mostrarHint() {
+  if (hintEl) return;
+  hintEl = document.createElement('div');
+  hintEl.id = 'hintMusica';
+  hintEl.textContent = '🎵 Toca la pantalla para activar la música';
+  document.body.appendChild(hintEl);
+}
+function ocultarHint() {
+  if (hintEl) { hintEl.remove(); hintEl = null; }
+}
+
+/* Configurar el audio */
+audio.src = CONFIG.musica;
+audio.volume = CONFIG.volumen;
+audio.loop = true;
+volumen.value = CONFIG.volumen;
+
+/* Intento de reproducción inmediata */
+audio.play().then(() => {
+  // Sonó solo — perfecto
+}).catch(() => {
+  // Bloqueado por el navegador: pedir un toque
+  mostrarHint();
+  document.addEventListener('click',      intentarAutoplay);
+  document.addEventListener('touchstart', intentarAutoplay);
+  document.addEventListener('keydown',    intentarAutoplay);
+});
+
+function intentarAutoplay() {
+  if (usuarioPauso) return;
+  if (!audio.paused) return;
+  audio.play().then(() => {
+    ocultarHint();
+    document.removeEventListener('click',      intentarAutoplay);
+    document.removeEventListener('touchstart', intentarAutoplay);
+    document.removeEventListener('keydown',    intentarAutoplay);
+  }).catch(() => {});
+}
+
+/* Botón de play/pause */
+btnPlay.addEventListener('click', e => {
+  e.stopPropagation();
+  if (audio.paused) {
+    usuarioPauso = false;
+    audio.play().catch(() => {});
+  } else {
+    usuarioPauso = true;
+    audio.pause();
+  }
+});
+
+audio.addEventListener('play', () => {
+  btnPlay.textContent = '⏸️';
+  ocultarHint();
+});
+audio.addEventListener('pause', () => {
+  btnPlay.textContent = '▶️';
+});
+
+volumen.addEventListener('input', () => {
+  audio.volume = parseFloat(volumen.value);
+});
+
+audio.addEventListener('error', () => {
+  console.warn('⚠️ No se encontró el archivo de música:', CONFIG.musica);
+});
+
+/* =========================================================
+   6. INICIO
+   ========================================================= */
+try {
+  const guardada = parseInt(localStorage.getItem('paginaLibro'), 10);
+  if (!isNaN(guardada) && guardada >= 0) actual = guardada;
+} catch (e) {}
+
+render();
+</script>
+</body>
+</html>
